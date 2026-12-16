@@ -1,0 +1,42 @@
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "feynman-agent"
+version = "0.1.0"
+description = "Lightweight educational Agentic RAG & Feynman Technique tutor with standalone Streamlit UI and MCP Harness plugin."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "kethermetatron", email = "zjhzyzc2013@126.com" }]
+requires-python = ">=3.11"
+dependencies = [
+    "openai>=1.40.0",
+    "cryptography>=42.0.0",
+    "pydantic>=2.7.0",
+    "pydantic-settings>=2.3.0",
+    "pymupdf>=1.24.0",
+    "chromadb>=0.5.0",
+    "fastembed>=0.3.6",
+    "fastmcp>=0.4.0",
+    "typer>=0.12.0",
+    "streamlit>=1.38.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[project.scripts]
+feynman-cli = "feynman_agent.adapters.cli:app"
+feynman-mcp = "feynman_agent.adapters.mcp_server:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/feynman_agent"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "live: tests that invoke a real external LLM API (deselected unless -m live)",
+]

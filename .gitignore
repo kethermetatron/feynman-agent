@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Environment & encrypted/plaintext secrets (NEVER commit)
+.env
+.env.*
+*.enc
+*.enc.json
+*.key
+
+# Local runtime data & manually downloaded offline models
+data/
+models/
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
