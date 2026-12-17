@@ -4,7 +4,7 @@
 
 **开源、轻量、本地运行的论文与教程交互式精读及费曼学习法助教。**
 
-[← 返回项目主页 (English)](https://github.com/kethermetatron/feynman-agent) · [中文产品主页](https://kethermetatron.github.io/feynman-agent/?lang=zh) · **简体中文文档**
+[English](https://github.com/kethermetatron/feynman-agent) | **简体中文**
 
 [产品主页](https://kethermetatron.github.io/feynman-agent/?lang=zh) · [快速开始](#快速开始3-步上手) · [MCP 插件接入](#mcp-插件接入指南deepseek-harness--cursor--claude-desktop) · [架构与开发](#架构与开发测试开发者参考)
 
