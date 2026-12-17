@@ -2,7 +2,7 @@
 
 # Feynman Agent
 
-**An open-source AI reading partner for papers and tutorials: evidence-backed Q&A grounded in your PDF and active Feynman recall.**
+**Lightweight local AI tutor for deep reading of papers & tutorials with evidence-backed Q&A and Feynman recall (Web UI + MCP).**
 
 **English** | [简体中文](README.zh-CN.md)
 
