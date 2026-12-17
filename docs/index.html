@@ -1,0 +1,1421 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Feynman Agent — Local-First AI Tutor for Papers & Tutorials</title>
+  <meta name="description" content="Local-first, BYOK Agentic RAG and Feynman Technique tutor for research papers and tutorials. Standalone Web UI + MCP plugin for DeepSeek Harness, Cursor, and Claude Desktop.">
+  <meta property="og:title" content="Feynman Agent">
+  <meta property="og:description" content="Local-first AI tutor for papers & tutorials — grounded [Page X] Q&A, 6 reading modes, multi-turn Feynman mastery, and MCP integration.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#090a0f">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <style>
+    :root {
+      --bg: #08090e;
+      --bg-elevated: #0f121a;
+      --surface: #111520;
+      --surface-subtle: #0c0f17;
+      --surface-hover: #161b28;
+      --ink: #f3f5fa;
+      --ink-2: #9ca4b8;
+      --ink-3: #6c748a;
+      --line: rgba(255, 255, 255, 0.08);
+      --line-strong: rgba(255, 255, 255, 0.14);
+      --accent: #5588ff;
+      --accent-hover: #6c99ff;
+      --accent-soft: rgba(85, 136, 255, 0.14);
+      --accent-border: rgba(85, 136, 255, 0.34);
+      --emerald: #34d399;
+      --shadow-frame: 0 28px 70px -22px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.06);
+      --dot-grid: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+      --nav-bg: rgba(8, 9, 14, 0.72);
+      --code-bg: #0a0d14;
+      color-scheme: dark;
+    }
+
+    html.light {
+      --bg: #f9fafc;
+      --bg-elevated: #ffffff;
+      --surface: #ffffff;
+      --surface-subtle: #f3f5f9;
+      --surface-hover: #eef2f8;
+      --ink: #0f172a;
+      --ink-2: #475569;
+      --ink-3: #64748b;
+      --line: rgba(15, 23, 42, 0.09);
+      --line-strong: rgba(15, 23, 42, 0.16);
+      --accent: #3b6ce0;
+      --accent-hover: #2c5bd0;
+      --accent-soft: rgba(59, 108, 224, 0.1);
+      --accent-border: rgba(59, 108, 224, 0.3);
+      --emerald: #059669;
+      --shadow-frame: 0 24px 60px -22px rgba(15, 23, 42, 0.18), 0 0 0 1px rgba(15, 23, 42, 0.08);
+      --dot-grid: radial-gradient(rgba(15, 23, 42, 0.1) 1px, transparent 1px);
+      --nav-bg: rgba(249, 250, 252, 0.8);
+      --code-bg: #0f172a;
+      color-scheme: light;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    .bg-aura {
+      position: fixed;
+      inset: 0 0 auto 0;
+      height: 620px;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(62% 58% at 50% -10%, rgba(76, 130, 251, 0.2), transparent 72%),
+        radial-gradient(36% 32% at 22% 8%, rgba(56, 189, 248, 0.08), transparent 70%),
+        radial-gradient(36% 32% at 78% 12%, rgba(139, 92, 246, 0.08), transparent 70%);
+    }
+    html.light .bg-aura {
+      background:
+        radial-gradient(60% 55% at 50% -12%, rgba(59, 108, 224, 0.12), transparent 72%),
+        radial-gradient(34% 30% at 78% 10%, rgba(124, 58, 237, 0.05), transparent 70%);
+    }
+
+    /* Sticky Frosted Navbar */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: 64px;
+      border-bottom: 1px solid var(--line);
+      background: var(--nav-bg);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+    }
+    .nav-inner {
+      max-width: 1088px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .nav-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 650;
+      font-size: 15.5px;
+      letter-spacing: -0.02em;
+    }
+    .nav-brand img {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      display: block;
+    }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+    .nav-links a {
+      color: var(--ink-2);
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 500;
+      transition: color 0.15s;
+    }
+    .nav-links a:hover { color: var(--ink); }
+    .nav-divider {
+      width: 1px;
+      height: 16px;
+      background: var(--line-strong);
+    }
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .lang-switch {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface-subtle);
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .lang-btn {
+      border: 0;
+      background: transparent;
+      color: var(--ink-2);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 0.15s, color 0.15s;
+    }
+    .lang-btn.is-active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface-subtle);
+      color: var(--ink-2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      text-decoration: none;
+      transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+    }
+    .icon-btn:hover {
+      color: var(--ink);
+      border-color: var(--line-strong);
+      background: var(--surface-hover);
+    }
+
+    /* Main Container */
+    .page-wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 24px 96px;
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      padding: 64px 0 36px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .hero-mark {
+      width: 56px;
+      height: 56px;
+      border-radius: 15px;
+      box-shadow: 0 16px 38px -10px rgba(76, 130, 251, 0.55), 0 0 0 1px var(--line-strong);
+      margin-bottom: 18px;
+    }
+    .ver-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      color: var(--ink-2);
+      font-size: 12.5px;
+      font-weight: 500;
+      text-decoration: none;
+      margin-bottom: 22px;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .ver-pill:hover { border-color: var(--accent-border); color: var(--ink); }
+    .ver-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .ver-sep { color: var(--line-strong); }
+    .hero-title {
+      margin: 0 0 12px;
+      font-size: clamp(36px, 5.4vw, 56px);
+      font-weight: 750;
+      letter-spacing: -0.038em;
+      line-height: 1.08;
+      background: linear-gradient(180deg, #ffffff 30%, #a5b4cf 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    html.light .hero-title {
+      background: linear-gradient(180deg, #0f172a 30%, #334155 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-subtitle {
+      margin: 0 0 14px;
+      font-size: clamp(19px, 2.5vw, 25px);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .hero-tagline {
+      margin: 0 auto 30px;
+      max-width: 650px;
+      font-size: 15.8px;
+      color: var(--ink-2);
+      line-height: 1.65;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 22px;
+      border-radius: 999px;
+      font-size: 14.2px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: transform 0.14s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border: 1px solid transparent;
+      box-shadow: 0 10px 28px -10px rgba(85, 136, 255, 0.75);
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line-strong);
+    }
+    .btn-secondary:hover { background: var(--surface-hover); border-color: var(--accent-border); }
+
+    /* Hero Window Frame */
+    .hero-stage { margin-top: 22px; }
+    .shot-frame {
+      border-radius: 18px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      box-shadow: var(--shadow-frame);
+      overflow: hidden;
+    }
+    .shot-chrome {
+      height: 36px;
+      padding: 0 14px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .shot-dots { display: inline-flex; gap: 6px; }
+    .shot-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--line-strong);
+    }
+    .shot-chrome-title {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-3);
+    }
+    .shot-img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #ffffff;
+    }
+    .shot-caption {
+      text-align: center;
+      color: var(--ink-3);
+      font-size: 13px;
+      margin: 14px auto 0;
+      max-width: 680px;
+    }
+
+    /* Providers / Traits Strip */
+    .providers-bar {
+      margin-top: 56px;
+      padding: 26px 0;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+    }
+    .traits-row, .providers-list {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      row-gap: 6px;
+    }
+    .trait-item {
+      color: var(--ink);
+      font-size: 13.2px;
+      font-weight: 550;
+    }
+    .providers-label {
+      margin-top: 4px;
+      font-size: 11px;
+      font-weight: 650;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+    }
+    .provider-word {
+      color: var(--ink-2);
+      font-size: 13.8px;
+      font-weight: 500;
+    }
+    .sep {
+      color: var(--line-strong);
+      margin: 0 11px;
+    }
+
+    /* Sections */
+    .section { margin-top: 96px; }
+    .section-head {
+      text-align: center;
+      max-width: 610px;
+      margin: 0 auto 38px;
+    }
+    .eyebrow {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 650;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+    .section-title {
+      margin: 0 0 12px;
+      font-size: clamp(24px, 3vw, 33px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.22;
+      color: var(--ink);
+    }
+    .section-desc {
+      margin: 0;
+      font-size: 15px;
+      color: var(--ink-2);
+      line-height: 1.65;
+    }
+
+    /* Interactive Workspace Tour */
+    .tour-tabs-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 22px;
+    }
+    .tour-tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--line);
+      max-width: 100%;
+      overflow-x: auto;
+    }
+    .tour-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-2);
+      font-size: 13.5px;
+      font-weight: 550;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .tour-tab:hover { color: var(--ink); }
+    .tour-tab.is-active {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--line-strong);
+      box-shadow: 0 4px 14px -6px rgba(0, 0, 0, 0.5);
+    }
+    .stage-card {
+      border: 1px solid var(--line-strong);
+      border-radius: 22px;
+      background: var(--surface);
+      box-shadow: var(--shadow-frame);
+      overflow: hidden;
+    }
+    .stage-panel { display: none; }
+    .stage-panel.is-active { display: block; animation: fadeIn 0.22s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .stage-copy {
+      padding: 26px 28px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .stage-title {
+      margin: 0;
+      font-size: clamp(18px, 2.2vw, 22px);
+      font-weight: 660;
+      letter-spacing: -0.02em;
+    }
+    .stage-desc {
+      margin: 0;
+      max-width: 760px;
+      font-size: 14.4px;
+      color: var(--ink-2);
+      line-height: 1.62;
+    }
+    .stage-viewport {
+      margin: 0 20px 20px;
+      padding: 20px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background-color: var(--surface-subtle);
+      background-image: var(--dot-grid);
+      background-size: 20px 20px;
+    }
+    .stage-media {
+      display: block;
+      width: 100%;
+      max-height: 520px;
+      object-fit: contain;
+      border-radius: 10px;
+      border: 1px solid var(--line-strong);
+      box-shadow: 0 20px 46px -18px rgba(0, 0, 0, 0.75);
+      background: #ffffff;
+    }
+
+    /* 6 Modes Grid inside Stage */
+    .modes-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .mode-col {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .mode-col-head {
+      font-size: 13px;
+      font-weight: 650;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .mode-item {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--line);
+    }
+    .mode-item h4 {
+      margin: 0 0 4px;
+      font-size: 14.5px;
+      font-weight: 620;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .mode-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink-3);
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+    }
+    .mode-item p {
+      margin: 0;
+      font-size: 13.2px;
+      color: var(--ink-2);
+      line-height: 1.55;
+    }
+
+    /* Code Blocks & Copy Button */
+    .sub-pills {
+      display: inline-flex;
+      gap: 6px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .sub-pill {
+      padding: 5px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink-2);
+      font-size: 12.8px;
+      font-weight: 550;
+      cursor: pointer;
+    }
+    .sub-pill.is-active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+    .code-wrap {
+      position: relative;
+      border-radius: 12px;
+      border: 1px solid var(--line-strong);
+      background: var(--code-bg);
+      overflow: hidden;
+    }
+    .code-wrap pre {
+      margin: 0;
+      padding: 16px 18px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.8px;
+      line-height: 1.6;
+      color: #dbe4ff;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      padding: 4px 10px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(17, 21, 32, 0.86);
+      color: #cbd5e1;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .copy-btn:hover { color: #ffffff; border-color: var(--accent-border); }
+
+    /* Hairline 3x2 Capabilities Grid */
+    .hairline-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1px;
+      background: var(--line);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .hairline-cell {
+      background: var(--surface);
+      padding: 28px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: background-color 0.16s;
+    }
+    .hairline-cell:hover { background: var(--surface-hover); }
+    .hairline-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 4px;
+    }
+    .hairline-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 620;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
+    .hairline-desc {
+      margin: 0;
+      font-size: 13.8px;
+      color: var(--ink-2);
+      line-height: 1.65;
+    }
+
+    /* Quick Start 01 / 02 / 03 */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 28px;
+    }
+    .step-col {
+      border-top: 1px solid var(--line-strong);
+      padding-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .step-index {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .step-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 640;
+      letter-spacing: -0.015em;
+    }
+    .step-desc {
+      margin: 0;
+      font-size: 14px;
+      color: var(--ink-2);
+      line-height: 1.62;
+    }
+    .quickstart-code {
+      margin-top: 28px;
+    }
+
+    /* 2x2 Trust & Architecture Bento */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .bento-cell {
+      padding: 26px 26px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .bento-eyebrow {
+      font-size: 11px;
+      font-weight: 650;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .bento-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 640;
+      letter-spacing: -0.015em;
+    }
+    .bento-desc {
+      margin: 0;
+      font-size: 14px;
+      color: var(--ink-2);
+      line-height: 1.65;
+    }
+
+    /* Final CTA */
+    .final-cta {
+      margin-top: 96px;
+      padding: 56px 28px;
+      text-align: center;
+      border-radius: 24px;
+      border: 1px solid var(--line-strong);
+      background:
+        radial-gradient(70% 90% at 50% 0%, rgba(85, 136, 255, 0.14), transparent 72%),
+        var(--surface);
+    }
+    .final-cta h2 {
+      margin: 0 0 12px;
+      font-size: clamp(24px, 3vw, 32px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+    .final-cta p {
+      margin: 0 auto 26px;
+      max-width: 540px;
+      font-size: 15px;
+      color: var(--ink-2);
+    }
+
+    /* Footer */
+    .footer {
+      border-top: 1px solid var(--line);
+      padding: 28px 24px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--ink-3);
+    }
+    .footer a {
+      color: var(--ink-2);
+      text-decoration: none;
+    }
+    .footer a:hover { color: var(--ink); }
+
+    @media (max-width: 860px) {
+      .nav-links, .nav-divider { display: none; }
+      .hairline-grid, .steps-grid, .bento-grid, .modes-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero { padding-top: 44px; }
+      .stage-viewport { margin: 0 12px 12px; padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-aura" aria-hidden="true"></div>
+
+  <header class="nav">
+    <div class="nav-inner">
+      <a href="#top" class="nav-brand">
+        <img src="./favicon.svg" alt="Feynman Agent logo">
+        <span>Feynman Agent</span>
+      </a>
+      <div class="nav-right">
+        <nav class="nav-links" aria-label="Primary">
+          <a href="#tour" data-i18n="nav.tour">Tour</a>
+          <a href="#capabilities" data-i18n="nav.capabilities">Capabilities</a>
+          <a href="#quickstart" data-i18n="nav.quickstart">Quick Start</a>
+          <a href="#mcp" data-i18n="nav.mcp">MCP Harness</a>
+        </nav>
+        <div class="nav-divider"></div>
+        <div class="nav-controls">
+          <div class="lang-switch" role="group" aria-label="Language switch">
+            <button type="button" class="lang-btn is-active" data-lang="en">EN</button>
+            <button type="button" class="lang-btn" data-lang="zh">中文</button>
+          </div>
+          <button type="button" class="icon-btn" id="themeToggle" aria-label="Toggle theme" title="Toggle theme">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+            </svg>
+          </button>
+          <a class="icon-btn" href="https://github.com/kethermetatron/feynman-agent" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-wrap" id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <img src="./favicon.svg" alt="" class="hero-mark" aria-hidden="true">
+      <a class="ver-pill" href="https://github.com/kethermetatron/feynman-agent" target="_blank" rel="noopener noreferrer">
+        <span class="ver-dot" aria-hidden="true"></span>
+        <span>v0.2</span>
+        <span class="ver-sep">·</span>
+        <span data-i18n="hero.pill">Standalone UI &amp; MCP Plugin</span>
+      </a>
+      <h1 class="hero-title">Feynman Agent</h1>
+      <p class="hero-subtitle" data-i18n="hero.subtitle">Local-first AI tutor for papers &amp; tutorials.</p>
+      <p class="hero-tagline" data-i18n="hero.tagline">
+        Read deeply with verifiable [Page X] citations, switch across 6 paper &amp; tutorial reading modes, and prove true understanding through multi-turn Feynman recall — powered by your own encrypted API keys or local models.
+      </p>
+      <div class="hero-actions">
+        <a href="#quickstart" class="btn btn-primary" data-i18n="hero.ctaStart">Get Started</a>
+        <a href="https://github.com/kethermetatron/feynman-agent" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" data-i18n="hero.ctaGithub">View on GitHub</a>
+      </div>
+    </section>
+
+    <!-- Hero Screenshot -->
+    <div class="hero-stage">
+      <div class="shot-frame">
+        <div class="shot-chrome" aria-hidden="true">
+          <span class="shot-dots">
+            <span class="shot-dot"></span>
+            <span class="shot-dot"></span>
+            <span class="shot-dot"></span>
+          </span>
+          <span class="shot-chrome-title">Feynman Agent · Grounded Reading Space</span>
+          <span style="width:42px"></span>
+        </div>
+        <img class="shot-img" src="./screenshots/ui-qa.png" alt="Feynman Agent grounded Q&A workspace with [Page X] citations">
+      </div>
+      <p class="shot-caption" data-i18n="hero.caption">
+        Autonomous multi-round hybrid retrieval (semantic vector + exact keyword) anchors every claim to exact [Page X] excerpts from your PDF.
+      </p>
+    </div>
+
+    <!-- Traits & Providers Strip -->
+    <div class="providers-bar">
+      <div class="traits-row">
+        <span class="trait-item" data-i18n="traits.byok">BYOK &amp; Local LLMs</span><span class="sep">·</span>
+        <span class="trait-item" data-i18n="traits.keys">OS-Encrypted Keys (No .env)</span><span class="sep">·</span>
+        <span class="trait-item" data-i18n="traits.local">Zero-Infra Local Vector Store</span><span class="sep">·</span>
+        <span class="trait-item" data-i18n="traits.mit">MIT Open Source</span>
+      </div>
+      <span class="providers-label" data-i18n="providers.label">Works with any OpenAI-compatible model &amp; MCP host</span>
+      <div class="providers-list">
+        <span class="provider-word">DeepSeek</span><span class="sep">·</span>
+        <span class="provider-word">OpenAI</span><span class="sep">·</span>
+        <span class="provider-word">Qwen</span><span class="sep">·</span>
+        <span class="provider-word">Ollama</span><span class="sep">·</span>
+        <span class="provider-word">vLLM</span><span class="sep">·</span>
+        <span class="provider-word">DeepSeek Harness (DSH)</span><span class="sep">·</span>
+        <span class="provider-word">Cursor</span><span class="sep">·</span>
+        <span class="provider-word">Claude Desktop</span>
+      </div>
+    </div>
+
+    <!-- Interactive Workspace Tour -->
+    <section class="section" id="tour">
+      <div class="section-head">
+        <span class="eyebrow" data-i18n="tour.eyebrow">Workspace Tour</span>
+        <h2 class="section-title" data-i18n="tour.title">Built for real comprehension, not passive skimming</h2>
+        <p class="section-desc" data-i18n="tour.desc">Switch effortlessly between grounded Q&amp;A, multi-turn Feynman recall, tailored study modes, and your favorite AI agent harness.</p>
+      </div>
+
+      <div class="tour-tabs-wrap">
+        <div class="tour-tabs" role="tablist">
+          <button type="button" role="tab" class="tour-tab is-active" data-tab="qa" data-i18n="tour.tabQa">Read &amp; Cite</button>
+          <button type="button" role="tab" class="tour-tab" data-tab="feynman" data-i18n="tour.tabFeynman">Feynman Recall</button>
+          <button type="button" role="tab" class="tour-tab" data-tab="modes" data-i18n="tour.tabModes">6 Study Modes</button>
+          <button type="button" role="tab" class="tour-tab" data-tab="mcp" data-i18n="tour.tabMcp">MCP Harness</button>
+        </div>
+      </div>
+
+      <div class="stage-card">
+        <!-- Tab 1: Read & Cite -->
+        <div class="stage-panel is-active" data-panel="qa">
+          <div class="stage-copy">
+            <h3 class="stage-title" data-i18n="tour.qaTitle">Multi-round hybrid retrieval with strict [Page X] proof</h3>
+            <p class="stage-desc" data-i18n="tour.qaDesc">The agent autonomously combines semantic vector search and exact BM25 keyword search (up to 3 rounds) to locate equations, acronyms, and tables — refusing to guess when the paper does not cover a question.</p>
+          </div>
+          <div class="stage-viewport">
+            <img class="stage-media" src="./screenshots/ui-qa.png" alt="Grounded Q&A interface">
+          </div>
+        </div>
+
+        <!-- Tab 2: Feynman Recall -->
+        <div class="stage-panel" data-panel="feynman">
+          <div class="stage-copy">
+            <h3 class="stage-title" data-i18n="tour.feynmanTitle">Explain in your own words — with multi-turn memory &amp; fair rubrics</h3>
+            <p class="stage-desc" data-i18n="tour.feynmanDesc">Practice each extracted concept independently with strict scope boundaries. Follow up naturally across turns without losing prior credit, and track mastery progress live in the sidebar.</p>
+          </div>
+          <div class="stage-viewport">
+            <img class="stage-media" src="./screenshots/ui-feynman.png" alt="Multi-turn Feynman technique workspace">
+          </div>
+        </div>
+
+        <!-- Tab 3: 6 Study Modes -->
+        <div class="stage-panel" data-panel="modes">
+          <div class="stage-copy">
+            <h3 class="stage-title" data-i18n="tour.modesTitle">Different rubrics for research papers vs. tutorials</h3>
+            <p class="stage-desc" data-i18n="tour.modesDesc">Import a PDF once and switch reading lenses anytime without re-indexing. Each mode maintains its own tailored outline, Q&amp;A depth, and Feynman mastery progress.</p>
+          </div>
+          <div class="stage-viewport">
+            <div class="modes-grid">
+              <div class="mode-col">
+                <div class="mode-col-head" data-i18n="modes.paperHead">Research Papers (Anti-Trivia Guardrails)</div>
+                <div class="mode-item">
+                  <h4><span data-i18n="modes.pSkimTitle">Skim</span><span class="mode-tag">paper_skim</span></h4>
+                  <p data-i18n="modes.pSkimDesc">Grasp the task, research gap, motivation, high-level intuition, and headline results — without getting bogged down in formulas.</p>
+                </div>
+                <div class="mode-item">
+                  <h4><span data-i18n="modes.pReviewTitle">Review</span><span class="mode-tag">paper_review</span></h4>
+                  <p data-i18n="modes.pReviewDesc">Map core method modules to motivations, examine baselines, experimental design, and ablation evidence.</p>
+                </div>
+                <div class="mode-item">
+                  <h4><span data-i18n="modes.pReproTitle">Reproduce &amp; Extend</span><span class="mode-tag">paper_reproduce</span></h4>
+                  <p data-i18n="modes.pReproDesc">Drill into key algorithmic details and design rationales (why this design?). Critical extensions are welcomed, never forced.</p>
+                </div>
+              </div>
+              <div class="mode-col">
+                <div class="mode-col-head" data-i18n="modes.tutHead">Tutorials &amp; Courseware</div>
+                <div class="mode-item">
+                  <h4><span data-i18n="modes.tIntuitTitle">Intuition &amp; Map</span><span class="mode-tag">tutorial_intuition</span></h4>
+                  <p data-i18n="modes.tIntuitDesc">Build mental models, clear analogies, and conceptual relationships — skipping heavy derivations on first pass.</p>
+                </div>
+                <div class="mode-item">
+                  <h4><span data-i18n="modes.tRigorTitle">Rigor &amp; Proofs</span><span class="mode-tag">tutorial_rigor</span></h4>
+                  <p data-i18n="modes.tRigorDesc">Master formal definitions, preconditions, boundary cases, step-by-step derivations, and classic counterexamples.</p>
+                </div>
+                <div class="mode-item">
+                  <h4><span data-i18n="modes.tPracTitle">Practice &amp; Apply</span><span class="mode-tag">tutorial_practice</span></h4>
+                  <p data-i18n="modes.tPracDesc">Focus on end-to-end workflows, parameter trade-offs, scenario selection, and real-world debugging pitfalls.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 4: MCP Harness -->
+        <div class="stage-panel" data-panel="mcp">
+          <div class="stage-copy">
+            <h3 class="stage-title" data-i18n="tour.mcpTitle">Zero-config stdio MCP server for DeepSeek Harness, Cursor &amp; Claude</h3>
+            <p class="stage-desc" data-i18n="tour.mcpDesc">Exposes 7 atomic study tools over stdio. In MCP mode, Feynman Agent automatically disables internal web search and defers external background search to your host harness.</p>
+          </div>
+          <div class="stage-viewport">
+            <div class="sub-pills">
+              <button type="button" class="sub-pill is-active" data-mcp-tab="dsh">DeepSeek Harness (DSH)</button>
+              <button type="button" class="sub-pill" data-mcp-tab="cursor">Cursor / Claude Desktop</button>
+            </div>
+            <div class="code-wrap" id="mcp-dsh">
+              <button type="button" class="copy-btn" data-copy="code-dsh" data-i18n="common.copy">Copy</button>
+              <pre id="code-dsh"># ~/.dsh/profiles/web/cordis.patch.yml (or pass via --patch)
+- id: mcp-manager
+  config:
+    servers:
+      feynman-agent:
+        transport: stdio
+        command: /path/to/feynman-agent/.venv/Scripts/python.exe
+        args:
+          - -m
+          - feynman_agent.adapters.mcp_server
+        cwd: /path/to/feynman-agent
+        env:
+          DATA_DIR: /path/to/feynman-agent/data
+        enabled: true</pre>
+            </div>
+            <div class="code-wrap" id="mcp-cursor" style="display:none">
+              <button type="button" class="copy-btn" data-copy="code-cursor" data-i18n="common.copy">Copy</button>
+              <pre id="code-cursor">{
+  "mcpServers": {
+    "feynman-agent": {
+      "command": "/path/to/feynman-agent/.venv/Scripts/python.exe",
+      "args": ["-m", "feynman_agent.adapters.mcp_server"],
+      "env": {
+        "DATA_DIR": "/path/to/feynman-agent/data"
+      }
+    }
+  }
+}</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Capabilities Grid -->
+    <section class="section" id="capabilities">
+      <div class="section-head">
+        <span class="eyebrow" data-i18n="cap.eyebrow">Capabilities</span>
+        <h2 class="section-title" data-i18n="cap.title">Quiet depth, strictly grounded</h2>
+        <p class="section-desc" data-i18n="cap.desc">Designed for researchers, students, and engineers who want verifiable mastery without heavy infrastructure.</p>
+      </div>
+      <div class="hairline-grid">
+        <div class="hairline-cell">
+          <span class="hairline-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3L20 7.5V16.5L12 21L4 16.5V7.5L12 3Z"/><path d="M12 12L20 7.5M12 12V21M12 12L4 7.5"/></svg></span>
+          <h3 class="hairline-title" data-i18n="cap.c1Title">Any OpenAI-Compatible Model</h3>
+          <p class="hairline-desc" data-i18n="cap.c1Desc">Connect DeepSeek, OpenAI, Qwen, Ollama, or vLLM with defensive JSON extraction &amp; retry — zero LangChain overhead.</p>
+        </div>
+        <div class="hairline-cell">
+          <span class="hairline-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="M20 20L16.5 16.5M8 11h6M11 8v6"/></svg></span>
+          <h3 class="hairline-title" data-i18n="cap.c2Title">Hybrid Multi-Round Retrieval</h3>
+          <p class="hairline-desc" data-i18n="cap.c2Desc">Autonomously chooses semantic vector search, exact BM25 text search, or RRF hybrid search across up to 3 bounded rounds.</p>
+        </div>
+        <div class="hairline-cell">
+          <span class="hairline-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6h16M4 12h10M4 18h14"/><circle cx="18" cy="12" r="2.5"/></svg></span>
+          <h3 class="hairline-title" data-i18n="cap.c3Title">6 Paper &amp; Tutorial Modes</h3>
+          <p class="hairline-desc" data-i18n="cap.c3Desc">Tailored outlines, Q&amp;A depth, and grading rubrics for paper skimming, review, reproduction, or tutorial mastery.</p>
+        </div>
+        <div class="hairline-cell">
+          <span class="hairline-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span>
+          <h3 class="hairline-title" data-i18n="cap.c4Title">Multi-Turn Feynman Mastery</h3>
+          <p class="hairline-desc" data-i18n="cap.c4Desc">Remembers prior turns, respects concept scope boundaries, avoids 75-point score anchoring, and tracks persistent mastery.</p>
+        </div>
+        <div class="hairline-cell">
+          <span class="hairline-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14.5 4.5L9.5 19.5M6.5 9L3.5 12L6.5 15M17.5 9L20.5 12L17.5 15"/></svg></span>
+          <h3 class="hairline-title" data-i18n="cap.c5Title">Host-Aware MCP Integration</h3>
+          <p class="hairline-desc" data-i18n="cap.c5Desc">Plug into DeepSeek Harness, Cursor, or Claude Desktop via stdio. Defers web search to your host harness automatically.</p>
+        </div>
+        <div class="hairline-cell">
+          <span class="hairline-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3.5L19 6.5V11.8C19 16.1 16 19.6 12 20.8C8 19.6 5 16.1 5 11.8V6.5L12 3.5Z"/><path d="M9.2 12.1L11.2 14.1L15 10.2"/></svg></span>
+          <h3 class="hairline-title" data-i18n="cap.c6Title">OS-Encrypted Local Secrets</h3>
+          <p class="hairline-desc" data-i18n="cap.c6Desc">Configure API keys directly in the UI with Windows DPAPI + Fernet or optional passphrase — no plaintext .env files needed.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Start -->
+    <section class="section" id="quickstart">
+      <div class="section-head">
+        <span class="eyebrow" data-i18n="qs.eyebrow">Quick Start</span>
+        <h2 class="section-title" data-i18n="qs.title">From clone to cited mastery in two minutes</h2>
+        <p class="section-desc" data-i18n="qs.desc">Zero Docker clusters. Zero external databases. Local multilingual embeddings out of the box.</p>
+      </div>
+      <div class="steps-grid">
+        <div class="step-col">
+          <span class="step-index">01</span>
+          <h3 class="step-title" data-i18n="qs.s1Title">Clone &amp; Install</h3>
+          <p class="step-desc" data-i18n="qs.s1Desc">Create a Python 3.11+ virtual environment (or Conda env) and install dependencies cleanly in one command.</p>
+        </div>
+        <div class="step-col">
+          <span class="step-index">02</span>
+          <h3 class="step-title" data-i18n="qs.s2Title">Launch &amp; Encrypt Key</h3>
+          <p class="step-desc" data-i18n="qs.s2Desc">Open the Streamlit UI, enter your API endpoint and key once in the sidebar — encrypted locally, never stored in .env.</p>
+        </div>
+        <div class="step-col">
+          <span class="step-index">03</span>
+          <h3 class="step-title" data-i18n="qs.s3Title">Read, Ask &amp; Recall</h3>
+          <p class="step-desc" data-i18n="qs.s3Desc">Drop any PDF, pick your paper or tutorial mode, ask page-cited questions, and test understanding via Feynman recall.</p>
+        </div>
+      </div>
+      <div class="quickstart-code">
+        <div class="code-wrap">
+          <button type="button" class="copy-btn" data-copy="code-qs" data-i18n="common.copy">Copy</button>
+          <pre id="code-qs">git clone https://github.com/kethermetatron/feynman-agent.git
+cd feynman-agent
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e ".[dev]"
+.\.venv\Scripts\streamlit.exe run src/feynman_agent/adapters/app_streamlit.py</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Trust & Architecture Bento -->
+    <section class="section" id="mcp">
+      <div class="section-head">
+        <span class="eyebrow" data-i18n="trust.eyebrow">Architecture &amp; Trust</span>
+        <h2 class="section-title" data-i18n="trust.title">Built for academic rigor and privacy</h2>
+        <p class="section-desc" data-i18n="trust.desc">Headless deterministic core powering thin CLI, Streamlit UI, and stdio MCP adapters.</p>
+      </div>
+      <div class="bento-grid">
+        <div class="bento-cell">
+          <span class="bento-eyebrow" data-i18n="trust.b1Eyebrow">Provenance</span>
+          <h3 class="bento-title" data-i18n="trust.b1Title">Strict [Page X] vs. [Web] Separation</h3>
+          <p class="bento-desc" data-i18n="trust.b1Desc">Document claims cite exact page numbers; optional standalone web background is clearly isolated as [Web] and never mixed into paper facts.</p>
+        </div>
+        <div class="bento-cell">
+          <span class="bento-eyebrow" data-i18n="trust.b2Eyebrow">Security</span>
+          <h3 class="bento-title" data-i18n="trust.b2Title">Zero Plaintext .env Secrets</h3>
+          <p class="bento-desc" data-i18n="trust.b2Desc">Credentials live in gitignored local storage encrypted via Windows DPAPI + Fernet (or PBKDF2 passphrase) — safe to share and open-source.</p>
+        </div>
+        <div class="bento-cell">
+          <span class="bento-eyebrow" data-i18n="trust.b3Eyebrow">Offline Ready</span>
+          <h3 class="bento-title" data-i18n="trust.b3Title">Decoupled Multilingual Embeddings</h3>
+          <p class="bento-desc" data-i18n="trust.b3Desc">Built-in local ONNX embeddings (with offline folder auto-discovery) work seamlessly alongside chat-only APIs like DeepSeek.</p>
+        </div>
+        <div class="bento-cell">
+          <span class="bento-eyebrow" data-i18n="trust.b4Eyebrow">Extensibility</span>
+          <h3 class="bento-title" data-i18n="trust.b4Title">7 Atomic MCP Tools</h3>
+          <p class="bento-desc" data-i18n="trust.b4Desc">Ingest PDFs, switch study modes, run hybrid searches, grade multi-turn Feynman recall, and sync progress across UI &amp; Harness.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="final-cta">
+      <h2 data-i18n="cta.title">Turn passive PDF reading into verifiable mastery</h2>
+      <p data-i18n="cta.desc">100% open-source (MIT), local-first, and ready to run standalone or inside your favorite AI harness.</p>
+      <div class="hero-actions">
+        <a href="https://github.com/kethermetatron/feynman-agent" target="_blank" rel="noopener noreferrer" class="btn btn-primary" data-i18n="cta.primary">Explore on GitHub</a>
+        <a href="https://github.com/kethermetatron/feynman-agent/blob/main/README.md" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" data-i18n="cta.secondary">Read Documentation</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span data-i18n="footer.text">MIT Licensed · Built for researchers &amp; lifelong learners · </span>
+    <a href="https://github.com/kethermetatron/feynman-agent" target="_blank" rel="noopener noreferrer">GitHub</a>
+    <span> · </span>
+    <a href="https://github.com/kethermetatron/feynman-agent/blob/main/README.md" target="_blank" rel="noopener noreferrer">README (EN)</a>
+    <span> · </span>
+    <a href="https://github.com/kethermetatron/feynman-agent/blob/main/README.zh-CN.md" target="_blank" rel="noopener noreferrer">README (中文)</a>
+  </footer>
+
+  <script>
+    const I18N = {
+      en: {
+        _title: "Feynman Agent — Local-First AI Tutor for Papers & Tutorials",
+        "nav.tour": "Tour",
+        "nav.capabilities": "Capabilities",
+        "nav.quickstart": "Quick Start",
+        "nav.mcp": "MCP Harness",
+        "hero.pill": "Standalone UI & MCP Plugin",
+        "hero.subtitle": "Local-first AI tutor for papers & tutorials.",
+        "hero.tagline": "Read deeply with verifiable [Page X] citations, switch across 6 paper & tutorial reading modes, and prove true understanding through multi-turn Feynman recall — powered by your own encrypted API keys or local models.",
+        "hero.ctaStart": "Get Started",
+        "hero.ctaGithub": "View on GitHub",
+        "hero.caption": "Autonomous multi-round hybrid retrieval (semantic vector + exact keyword) anchors every claim to exact [Page X] excerpts from your PDF.",
+        "traits.byok": "BYOK & Local LLMs",
+        "traits.keys": "OS-Encrypted Keys (No .env)",
+        "traits.local": "Zero-Infra Local Vector Store",
+        "traits.mit": "MIT Open Source",
+        "providers.label": "Works with any OpenAI-compatible model & MCP host",
+        "tour.eyebrow": "Workspace Tour",
+        "tour.title": "Built for real comprehension, not passive skimming",
+        "tour.desc": "Switch effortlessly between grounded Q&A, multi-turn Feynman recall, tailored study modes, and your favorite AI agent harness.",
+        "tour.tabQa": "Read & Cite",
+        "tour.tabFeynman": "Feynman Recall",
+        "tour.tabModes": "6 Study Modes",
+        "tour.tabMcp": "MCP Harness",
+        "tour.qaTitle": "Multi-round hybrid retrieval with strict [Page X] proof",
+        "tour.qaDesc": "The agent autonomously combines semantic vector search and exact BM25 keyword search (up to 3 rounds) to locate equations, acronyms, and tables — refusing to guess when the paper does not cover a question.",
+        "tour.feynmanTitle": "Explain in your own words — with multi-turn memory & fair rubrics",
+        "tour.feynmanDesc": "Practice each extracted concept independently with strict scope boundaries. Follow up naturally across turns without losing prior credit, and track mastery progress live in the sidebar.",
+        "tour.modesTitle": "Different rubrics for research papers vs. tutorials",
+        "tour.modesDesc": "Import a PDF once and switch reading lenses anytime without re-indexing. Each mode maintains its own tailored outline, Q&A depth, and Feynman mastery progress.",
+        "tour.mcpTitle": "Zero-config stdio MCP server for DeepSeek Harness, Cursor & Claude",
+        "tour.mcpDesc": "Exposes 7 atomic study tools over stdio. In MCP mode, Feynman Agent automatically disables internal web search and defers external background search to your host harness.",
+        "modes.paperHead": "Research Papers (Anti-Trivia Guardrails)",
+        "modes.pSkimTitle": "Skim",
+        "modes.pSkimDesc": "Grasp the task, research gap, motivation, high-level intuition, and headline results — without getting bogged down in formulas.",
+        "modes.pReviewTitle": "Review",
+        "modes.pReviewDesc": "Map core method modules to motivations, examine baselines, experimental design, and ablation evidence.",
+        "modes.pReproTitle": "Reproduce & Extend",
+        "modes.pReproDesc": "Drill into key algorithmic details and design rationales (why this design?). Critical extensions are welcomed, never forced.",
+        "modes.tutHead": "Tutorials & Courseware",
+        "modes.tIntuitTitle": "Intuition & Map",
+        "modes.tIntuitDesc": "Build mental models, clear analogies, and conceptual relationships — skipping heavy derivations on first pass.",
+        "modes.tRigorTitle": "Rigor & Proofs",
+        "modes.tRigorDesc": "Master formal definitions, preconditions, boundary cases, step-by-step derivations, and classic counterexamples.",
+        "modes.tPracTitle": "Practice & Apply",
+        "modes.tPracDesc": "Focus on end-to-end workflows, parameter trade-offs, scenario selection, and real-world debugging pitfalls.",
+        "cap.eyebrow": "Capabilities",
+        "cap.title": "Quiet depth, strictly grounded",
+        "cap.desc": "Designed for researchers, students, and engineers who want verifiable mastery without heavy infrastructure.",
+        "cap.c1Title": "Any OpenAI-Compatible Model",
+        "cap.c1Desc": "Connect DeepSeek, OpenAI, Qwen, Ollama, or vLLM with defensive JSON extraction & retry — zero LangChain overhead.",
+        "cap.c2Title": "Hybrid Multi-Round Retrieval",
+        "cap.c2Desc": "Autonomously chooses semantic vector search, exact BM25 text search, or RRF hybrid search across up to 3 bounded rounds.",
+        "cap.c3Title": "6 Paper & Tutorial Modes",
+        "cap.c3Desc": "Tailored outlines, Q&A depth, and grading rubrics for paper skimming, review, reproduction, or tutorial mastery.",
+        "cap.c4Title": "Multi-Turn Feynman Mastery",
+        "cap.c4Desc": "Remembers prior turns, respects concept scope boundaries, avoids 75-point score anchoring, and tracks persistent mastery.",
+        "cap.c5Title": "Host-Aware MCP Integration",
+        "cap.c5Desc": "Plug into DeepSeek Harness, Cursor, or Claude Desktop via stdio. Defers web search to your host harness automatically.",
+        "cap.c6Title": "OS-Encrypted Local Secrets",
+        "cap.c6Desc": "Configure API keys directly in the UI with Windows DPAPI + Fernet or optional passphrase — no plaintext .env files needed.",
+        "qs.eyebrow": "Quick Start",
+        "qs.title": "From clone to cited mastery in two minutes",
+        "qs.desc": "Zero Docker clusters. Zero external databases. Local multilingual embeddings out of the box.",
+        "qs.s1Title": "Clone & Install",
+        "qs.s1Desc": "Create a Python 3.11+ virtual environment (or Conda env) and install dependencies cleanly in one command.",
+        "qs.s2Title": "Launch & Encrypt Key",
+        "qs.s2Desc": "Open the Streamlit UI, enter your API endpoint and key once in the sidebar — encrypted locally, never stored in .env.",
+        "qs.s3Title": "Read, Ask & Recall",
+        "qs.s3Desc": "Drop any PDF, pick your paper or tutorial mode, ask page-cited questions, and test understanding via Feynman recall.",
+        "trust.eyebrow": "Architecture & Trust",
+        "trust.title": "Built for academic rigor and privacy",
+        "trust.desc": "Headless deterministic core powering thin CLI, Streamlit UI, and stdio MCP adapters.",
+        "trust.b1Eyebrow": "Provenance",
+        "trust.b1Title": "Strict [Page X] vs. [Web] Separation",
+        "trust.b1Desc": "Document claims cite exact page numbers; optional standalone web background is clearly isolated as [Web] and never mixed into paper facts.",
+        "trust.b2Eyebrow": "Security",
+        "trust.b2Title": "Zero Plaintext .env Secrets",
+        "trust.b2Desc": "Credentials live in gitignored local storage encrypted via Windows DPAPI + Fernet (or PBKDF2 passphrase) — safe to share and open-source.",
+        "trust.b3Eyebrow": "Offline Ready",
+        "trust.b3Title": "Decoupled Multilingual Embeddings",
+        "trust.b3Desc": "Built-in local ONNX embeddings (with offline folder auto-discovery) work seamlessly alongside chat-only APIs like DeepSeek.",
+        "trust.b4Eyebrow": "Extensibility",
+        "trust.b4Title": "7 Atomic MCP Tools",
+        "trust.b4Desc": "Ingest PDFs, switch study modes, run hybrid searches, grade multi-turn Feynman recall, and sync progress across UI & Harness.",
+        "cta.title": "Turn passive PDF reading into verifiable mastery",
+        "cta.desc": "100% open-source (MIT), local-first, and ready to run standalone or inside your favorite AI harness.",
+        "cta.primary": "Explore on GitHub",
+        "cta.secondary": "Read Documentation",
+        "footer.text": "MIT Licensed · Built for researchers & lifelong learners · ",
+        "common.copy": "Copy",
+        "common.copied": "Copied!"
+      },
+      zh: {
+        _title: "Feynman Agent — 本地优先的论文与教程精读助教",
+        "nav.tour": "功能预览",
+        "nav.capabilities": "核心能力",
+        "nav.quickstart": "快速开始",
+        "nav.mcp": "MCP 接入",
+        "hero.pill": "独立 Web UI & MCP 插件双模式",
+        "hero.subtitle": "本地优先的论文与教程精读及费曼学习法助教。",
+        "hero.tagline": "句句带 [Page X] 原文溯源的提问答疑、论文与教程 6 档差异化阅读模式、支持多轮追问的费曼复述检验——接入你自己的加密 API 密钥或本地模型即可运行。",
+        "hero.ctaStart": "快速开始",
+        "hero.ctaGithub": "访问 GitHub",
+        "hero.caption": "自主多轮混合检索（语义向量 + 精确关键词），让每一条回答都精准锚定 PDF 原文 [Page X] 片段。",
+        "traits.byok": "自带密钥 & 本地模型",
+        "traits.keys": "系统级加密密钥（无明文 .env）",
+        "traits.local": "零重型依赖本地向量库",
+        "traits.mit": "MIT 开源协议",
+        "providers.label": "兼容主流 OpenAI 协议模型与 MCP 宿主",
+        "tour.eyebrow": "界面与工作流",
+        "tour.title": "为真正读懂而设计，告别走马观花",
+        "tour.desc": "在原文溯源答疑、多轮费曼复述、差异化阅读模式与 MCP 宿主插件之间无缝切换。",
+        "tour.tabQa": "提问答疑",
+        "tour.tabFeynman": "费曼复述",
+        "tour.tabModes": "6 档阅读模式",
+        "tour.tabMcp": "MCP 接入",
+        "tour.qaTitle": "多轮自主混合检索，严守 [Page X] 原文溯源",
+        "tour.qaDesc": "助教自主结合语义向量检索与 BM25 精确文字检索（最多 3 轮），精准定位公式、缩写与表格编号；文档未提及的内容明确拒答，绝不编造。",
+        "tour.feynmanTitle": "用自己的话讲明白——多轮对话记忆，严守知识点边界",
+        "tour.feynmanDesc": "针对每个核心知识点独立练习，不跨界扣分、不强求逐字背诵，支持顺着追问多轮补充并实时更新掌握进度条。",
+        "tour.modesTitle": "论文与教程，采用截然不同的阅读标尺",
+        "tour.modesDesc": "同一份 PDF 导入一次即可随时切换 6 档阅读视角，无需重复建索引，各模式独立保存知识大纲与学习进度。",
+        "tour.mcpTitle": "即插即用的 stdio MCP 服务，原生适配 DSH / Cursor / Claude",
+        "tour.mcpDesc": "暴露 7 个原子学习工具。MCP 模式下自动禁用内部联网搜索，将外部背景检索职责交由宿主自身联网工具完成。",
+        "modes.paperHead": "学术论文（内置防抠字眼规则）",
+        "modes.pSkimTitle": "粗读",
+        "modes.pSkimDesc": "快速理清任务背景、研究空白、核心动机、高层直觉与主要效果，不被公式细节绊住。",
+        "modes.pReviewTitle": "审阅",
+        "modes.pReviewDesc": "梳理方法模块与动机的对应关系、Baseline 设计、主实验结果与消融证据链。",
+        "modes.pReproTitle": "复现与改进",
+        "modes.pReproDesc": "深挖关键实现逻辑与“为什么这样设计”；批判与改进设想完全由你自主发起，不强求挑刺。",
+        "modes.tutHead": "教程 / 课件",
+        "modes.tIntuitTitle": "概念入门",
+        "modes.tIntuitDesc": "建立直观心智模型、通俗类比与概念间的上下游关系，跳过繁琐数学推导。",
+        "modes.tRigorTitle": "精读与推导",
+        "modes.tRigorDesc": "严扣准确定义、成立前提与边界条件、核心推导步骤与典型反例，适合硬核课与备考。",
+        "modes.tPracTitle": "实战与应用",
+        "modes.tPracDesc": "聚焦端到端操作步骤、关键参数/方案选型与常见报错排查，面向工程迁移。",
+        "cap.eyebrow": "核心能力",
+        "cap.title": "轻量克制，但经得起核验",
+        "cap.desc": "面向研究者、学生与工程师，无需 Docker 集群或外部数据库，本地两分钟即可跑通。",
+        "cap.c1Title": "兼容任意 OpenAI 协议模型",
+        "cap.c1Desc": "直连 DeepSeek、OpenAI、Qwen、Ollama 或 vLLM，内置防御性 JSON 解析与重试，零重型框架黑盒。",
+        "cap.c2Title": "多轮自主混合检索",
+        "cap.c2Desc": "每轮自主决策调用语义向量、精确文字或 RRF 混合检索，兼顾中文跨语种查询与精确图表/缩写定位。",
+        "cap.c3Title": "论文 × 教程 6 档模式",
+        "cap.c3Desc": "同一份文档按粗读、审阅、复现或入门、推导、实战切换大纲粒度、问答深度与费曼评分标尺。",
+        "cap.c4Title": "多轮费曼复述闭环",
+        "cap.c4Desc": "自动记住前序复述与追问、打破 75 分卡分倾向、批判性完全自主，并支持一键清空重新闭卷练习。",
+        "cap.c5Title": "宿主感知的 MCP 插件",
+        "cap.c5Desc": "一键挂载至 DeepSeek Harness、Cursor 或 Claude Desktop，MCP 模式下自动将联网交给宿主处理。",
+        "cap.c6Title": "本地加密密钥管理",
+        "cap.c6Desc": "直接在 Web UI 加密保存 API Key（Windows DPAPI + Fernet 或自定义主密码），彻底告别明文 .env。",
+        "qs.eyebrow": "快速开始",
+        "qs.title": "三步上手，两分钟进入精读状态",
+        "qs.desc": "无需 Docker，无需外部向量库，内置多语言本地 Embedding 模型开箱即用。",
+        "qs.s1Title": "克隆并安装依赖",
+        "qs.s1Desc": "使用本地 Python 3.11+ 创建虚拟环境（或 Conda 环境），一条命令安装全部依赖。",
+        "qs.s2Title": "启动界面并加密保存密钥",
+        "qs.s2Desc": "打开 Streamlit 界面，在左侧「模型与密钥设置」填入接口与 Key，自动加密保存在本机。",
+        "qs.s3Title": "导入 PDF，提问与复述",
+        "qs.s3Desc": "拖入论文或教程，选择阅读模式，体验带 [Page X] 溯源的答疑与多轮费曼复述检验。",
+        "trust.eyebrow": "架构与可信保障",
+        "trust.title": "为严谨科研与本地隐私而建",
+        "trust.desc": "无头确定性核心引擎统一驱动 CLI、Streamlit 界面与 MCP stdio 服务。",
+        "trust.b1Eyebrow": "来源溯源",
+        "trust.b1Title": "[Page X] 与 [Web] 严格隔离",
+        "trust.b1Desc": "文档事实强制标注原文页码；独立模式下可选开启联网补充背景，结果单独标记 [Web]，绝不混淆。",
+        "trust.b2Eyebrow": "密钥安全",
+        "trust.b2Title": "零明文 .env 泄露风险",
+        "trust.b2Desc": "密钥通过 Windows DPAPI + Fernet（或 PBKDF2 主密码）加密保存在 gitignored 本地目录，安全无忧。",
+        "trust.b3Eyebrow": "离线友好",
+        "trust.b3Title": "对话与向量模型彻底解耦",
+        "trust.b3Desc": "内置本地 ONNX 多语言向量模型并支持离线目录自动识别，完美配合 DeepSeek 等纯对话 API。",
+        "trust.b4Eyebrow": "开放扩展",
+        "trust.b4Title": "7 个原子 MCP 工具",
+        "trust.b4Desc": "支持导入、切模式、混合检索、多轮费曼评分与重置，UI 与宿主共享同一份本地学习进度。",
+        "cta.title": "把被动刷 PDF 变成可核验的深度掌握",
+        "cta.desc": "100% 开源（MIT）、本地优先，既可独立使用，也可无缝融入你的 AI Harness 工作流。",
+        "cta.primary": "前往 GitHub 仓库",
+        "cta.secondary": "阅读完整文档",
+        "footer.text": "MIT 开源协议 · 献给每一位研究者与终身学习者 · ",
+        "common.copy": "复制",
+        "common.copied": "已复制！"
+      }
+    };
+
+    let currentLang = "en";
+
+    function applyLanguage(lang) {
+      currentLang = lang === "zh" ? "zh" : "en";
+      document.documentElement.lang = currentLang === "zh" ? "zh-CN" : "en";
+      const dict = I18N[currentLang];
+      document.title = dict._title;
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) el.textContent = dict[key];
+      });
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        btn.classList.toggle("is-active", btn.dataset.lang === currentLang);
+      });
+      try { localStorage.setItem("feynman-site-lang", currentLang); } catch (_) {}
+    }
+
+    // Default to English unless explicitly specified via ?lang=zh or saved preference
+    (function initLang() {
+      const params = new URLSearchParams(window.location.search);
+      const qLang = params.get("lang");
+      if (qLang === "zh" || qLang === "en") {
+        applyLanguage(qLang);
+        return;
+      }
+      try {
+        const saved = localStorage.getItem("feynman-site-lang");
+        if (saved === "zh" || saved === "en") {
+          applyLanguage(saved);
+          return;
+        }
+      } catch (_) {}
+      applyLanguage("en");
+    })();
+
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.addEventListener("click", () => applyLanguage(btn.dataset.lang));
+    });
+
+    // Default dark mode (with optional toggle)
+    (function initTheme() {
+      try {
+        const saved = localStorage.getItem("feynman-site-theme");
+        if (saved === "light") {
+          document.documentElement.classList.remove("dark");
+          document.documentElement.classList.add("light");
+        }
+      } catch (_) {}
+    })();
+
+    document.getElementById("themeToggle").addEventListener("click", () => {
+      const isLight = document.documentElement.classList.toggle("light");
+      document.documentElement.classList.toggle("dark", !isLight);
+      try { localStorage.setItem("feynman-site-theme", isLight ? "light" : "dark"); } catch (_) {}
+    });
+
+    // Workspace Tour Tabs
+    document.querySelectorAll(".tour-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        const target = tab.dataset.tab;
+        document.querySelectorAll(".tour-tab").forEach((t) => t.classList.toggle("is-active", t === tab));
+        document.querySelectorAll(".stage-panel").forEach((p) => p.classList.toggle("is-active", p.dataset.panel === target));
+      });
+    });
+
+    // MCP sub-tabs
+    document.querySelectorAll(".sub-pill").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        const key = pill.dataset.mcpTab;
+        document.querySelectorAll(".sub-pill").forEach((p) => p.classList.toggle("is-active", p === pill));
+        document.getElementById("mcp-dsh").style.display = key === "dsh" ? "block" : "none";
+        document.getElementById("mcp-cursor").style.display = key === "cursor" ? "block" : "none";
+      });
+    });
+
+    // Copy buttons
+    document.querySelectorAll(".copy-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const el = document.getElementById(btn.dataset.copy);
+        if (!el) return;
+        try {
+          await navigator.clipboard.writeText(el.textContent);
+          btn.textContent = I18N[currentLang]["common.copied"];
+          setTimeout(() => { btn.textContent = I18N[currentLang]["common.copy"]; }, 1600);
+        } catch (_) {}
+      });
+    });
+  </script>
+</body>
+</html>
