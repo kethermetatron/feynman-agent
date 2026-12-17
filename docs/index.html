@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Feynman Agent — Local-First AI Tutor for Papers & Tutorials</title>
-  <meta name="description" content="Local-first, BYOK Agentic RAG and Feynman Technique tutor for research papers and tutorials. Standalone Web UI + MCP plugin for DeepSeek Harness, Cursor, and Claude Desktop.">
+  <title>Feynman Agent — Open-Source AI Reading Partner for Papers &amp; Tutorials</title>
+  <meta name="description" content="An open-source AI reading partner for papers and tutorials: evidence-backed Q&A grounded in your PDF and active Feynman recall. Runs standalone or as an MCP plugin.">
   <meta property="og:title" content="Feynman Agent">
-  <meta property="og:description" content="Local-first AI tutor for papers & tutorials — grounded [Page X] Q&A, 6 reading modes, multi-turn Feynman mastery, and MCP integration.">
+  <meta property="og:description" content="An open-source AI reading partner for papers and tutorials: evidence-backed Q&A grounded in exact PDF pages, 6 reading modes, and active Feynman recall.">
   <meta property="og:type" content="website">
   <meta name="theme-color" content="#090a0f">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
@@ -832,9 +832,9 @@
         <span data-i18n="hero.pill">Standalone UI &amp; MCP Plugin</span>
       </a>
       <h1 class="hero-title">Feynman Agent</h1>
-      <p class="hero-subtitle" data-i18n="hero.subtitle">Local-first AI tutor for papers &amp; tutorials.</p>
+      <p class="hero-subtitle" data-i18n="hero.subtitle">An open-source AI reading partner for papers &amp; tutorials.</p>
       <p class="hero-tagline" data-i18n="hero.tagline">
-        Read deeply with verifiable [Page X] citations, switch across 6 paper &amp; tutorial reading modes, and prove true understanding through multi-turn Feynman recall — powered by your own encrypted API keys or local models.
+        Get evidence-backed answers grounded in exact PDF pages, switch across 6 reading modes, and explain concepts in your own words to verify real understanding — running on your own computer with your own API keys or local models.
       </p>
       <div class="hero-actions">
         <a href="https://github.com/kethermetatron/feynman-agent/releases/latest" target="_blank" rel="noopener noreferrer" class="btn btn-primary" data-i18n="hero.ctaDownload">Download Portable .zip</a>
@@ -864,9 +864,9 @@
     <!-- Traits & Providers Strip -->
     <div class="providers-bar">
       <div class="traits-row">
-        <span class="trait-item" data-i18n="traits.byok">BYOK &amp; Local LLMs</span><span class="sep">·</span>
+        <span class="trait-item" data-i18n="traits.byok">Runs on Your Computer</span><span class="sep">·</span>
         <span class="trait-item" data-i18n="traits.keys">OS-Encrypted Keys (No .env)</span><span class="sep">·</span>
-        <span class="trait-item" data-i18n="traits.local">Zero-Infra Local Vector Store</span><span class="sep">·</span>
+        <span class="trait-item" data-i18n="traits.local">BYOK &amp; Local LLMs</span><span class="sep">·</span>
         <span class="trait-item" data-i18n="traits.mit">MIT Open Source</span>
       </div>
       <span class="providers-label" data-i18n="providers.label">Works with any OpenAI-compatible model &amp; MCP host</span>
@@ -1073,7 +1073,7 @@
         <div class="step-col">
           <span class="step-index">03</span>
           <h3 class="step-title" data-i18n="qs.s3Title">Read, Ask &amp; Recall</h3>
-          <p class="step-desc" data-i18n="qs.s3Desc">Drop any PDF, pick your paper or tutorial mode, ask page-cited questions, and test understanding via Feynman recall.</p>
+          <p class="step-desc" data-i18n="qs.s3Desc">Drop any PDF, pick your paper or tutorial mode, ask evidence-backed questions grounded in exact pages, and test understanding via Feynman recall.</p>
         </div>
       </div>
       <div class="quickstart-code">
@@ -1121,7 +1121,7 @@ cd feynman-agent
     <!-- Final CTA -->
     <section class="final-cta">
       <h2 data-i18n="cta.title">Turn passive PDF reading into verifiable mastery</h2>
-      <p data-i18n="cta.desc">100% open-source (MIT), local-first, and ready to run standalone or inside your favorite AI harness.</p>
+      <p data-i18n="cta.desc">100% open-source (MIT), runs right on your computer, standalone or inside your favorite AI harness.</p>
       <div class="hero-actions">
         <a href="https://github.com/kethermetatron/feynman-agent/releases/latest" target="_blank" rel="noopener noreferrer" class="btn btn-primary" data-i18n="cta.primary">Download Portable .zip</a>
         <a href="https://github.com/kethermetatron/feynman-agent" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" data-i18n="cta.secondary">Explore on GitHub</a>
@@ -1141,21 +1141,21 @@ cd feynman-agent
   <script>
     const I18N = {
       en: {
-        _title: "Feynman Agent — Local-First AI Tutor for Papers & Tutorials",
+        _title: "Feynman Agent — Open-Source AI Reading Partner for Papers & Tutorials",
         "nav.tour": "Tour",
         "nav.capabilities": "Capabilities",
         "nav.quickstart": "Quick Start",
         "nav.mcp": "MCP Harness",
         "hero.pill": "Standalone UI & MCP Plugin",
-        "hero.subtitle": "Local-first AI tutor for papers & tutorials.",
-        "hero.tagline": "Read deeply with verifiable [Page X] citations, switch across 6 paper & tutorial reading modes, and prove true understanding through multi-turn Feynman recall — powered by your own encrypted API keys or local models.",
+        "hero.subtitle": "An open-source AI reading partner for papers & tutorials.",
+        "hero.tagline": "Get evidence-backed answers grounded in exact PDF pages, switch across 6 reading modes, and explain concepts in your own words to verify real understanding — running on your own computer with your own API keys or local models.",
         "hero.ctaDownload": "Download Portable .zip",
         "hero.ctaStart": "Get Started",
         "hero.ctaGithub": "View on GitHub",
-        "hero.caption": "Autonomous multi-round hybrid retrieval (semantic vector + exact keyword) anchors every claim to exact [Page X] excerpts from your PDF.",
-        "traits.byok": "BYOK & Local LLMs",
+        "hero.caption": "Autonomous multi-round hybrid retrieval (semantic vector + exact keyword) grounds every answer in verifiable [Page X] excerpts from your PDF.",
+        "traits.byok": "Runs on Your Computer",
         "traits.keys": "OS-Encrypted Keys (No .env)",
-        "traits.local": "Zero-Infra Local Vector Store",
+        "traits.local": "BYOK & Local LLMs",
         "traits.mit": "MIT Open Source",
         "providers.label": "Works with any OpenAI-compatible model & MCP host",
         "tour.eyebrow": "Workspace Tour",
@@ -1210,7 +1210,7 @@ cd feynman-agent
         "qs.s2Title": "Double-Click & Encrypt Key",
         "qs.s2Desc": "Double-click Start-Feynman.bat, enter your API key once in the sidebar — encrypted locally via Windows DPAPI, no .env.",
         "qs.s3Title": "Read, Ask & Recall",
-        "qs.s3Desc": "Drop any PDF, pick your paper or tutorial mode, ask page-cited questions, and test understanding via Feynman recall.",
+        "qs.s3Desc": "Drop any PDF, pick your paper or tutorial mode, ask evidence-backed questions grounded in exact pages, and test understanding via Feynman recall.",
         "trust.eyebrow": "Architecture & Trust",
         "trust.title": "Built for academic rigor and privacy",
         "trust.desc": "Headless deterministic core powering thin CLI, Streamlit UI, and stdio MCP adapters.",
@@ -1227,7 +1227,7 @@ cd feynman-agent
         "trust.b4Title": "7 Atomic MCP Tools",
         "trust.b4Desc": "Ingest PDFs, switch study modes, run hybrid searches, grade multi-turn Feynman recall, and sync progress across UI & Harness.",
         "cta.title": "Turn passive PDF reading into verifiable mastery",
-        "cta.desc": "100% open-source (MIT), local-first, and ready to run standalone or inside your favorite AI harness.",
+        "cta.desc": "100% open-source (MIT), runs right on your computer, standalone or inside your favorite AI harness.",
         "cta.primary": "Download Portable .zip",
         "cta.secondary": "Explore on GitHub",
         "footer.text": "MIT Licensed · Built for researchers & lifelong learners · ",
@@ -1235,21 +1235,21 @@ cd feynman-agent
         "common.copied": "Copied!"
       },
       zh: {
-        _title: "Feynman Agent — 本地优先的论文与教程精读助教",
+        _title: "Feynman Agent — 开源的论文与教程 AI 精读伙伴",
         "nav.tour": "功能预览",
         "nav.capabilities": "核心能力",
         "nav.quickstart": "快速开始",
         "nav.mcp": "MCP 接入",
         "hero.pill": "独立 Web UI & MCP 插件双模式",
-        "hero.subtitle": "本地优先的论文与教程精读及费曼学习法助教。",
-        "hero.tagline": "句句带 [Page X] 原文溯源的提问答疑、论文与教程 6 档差异化阅读模式、支持多轮追问的费曼复述检验——接入你自己的加密 API 密钥或本地模型即可运行。",
+        "hero.subtitle": "开源的论文与教程 AI 精读伙伴。",
+        "hero.tagline": "句句有原文依据、可核对页码的提问答疑，适配论文与教程的 6 档阅读模式，以及用自己话讲明白的费曼复述练习——直接运行在你的电脑上，支持自有密钥或本地模型。",
         "hero.ctaDownload": "下载绿色便携包 (.zip)",
         "hero.ctaStart": "快速开始",
         "hero.ctaGithub": "访问 GitHub",
-        "hero.caption": "自主多轮混合检索（语义向量 + 精确关键词），让每一条回答都精准锚定 PDF 原文 [Page X] 片段。",
-        "traits.byok": "自带密钥 & 本地模型",
+        "hero.caption": "自主多轮混合检索（语义向量 + 精确关键词），让每一条回答都有原文 [Page X] 依据可查。",
+        "traits.byok": "运行在你的本机",
         "traits.keys": "系统级加密密钥（无明文 .env）",
-        "traits.local": "零重型依赖本地向量库",
+        "traits.local": "自有密钥 & 本地模型",
         "traits.mit": "MIT 开源协议",
         "providers.label": "兼容主流 OpenAI 协议模型与 MCP 宿主",
         "tour.eyebrow": "界面与工作流",
@@ -1321,7 +1321,7 @@ cd feynman-agent
         "trust.b4Title": "7 个原子 MCP 工具",
         "trust.b4Desc": "支持导入、切模式、混合检索、多轮费曼评分与重置，UI 与宿主共享同一份本地学习进度。",
         "cta.title": "把被动刷 PDF 变成可核验的深度掌握",
-        "cta.desc": "100% 开源（MIT）、本地优先，既可独立使用，也可无缝融入你的 AI Harness 工作流。",
+        "cta.desc": "100% 开源（MIT），直接运行在你自己的电脑上，既可独立使用，也可无缝融入你的 AI Harness 工作流。",
         "cta.primary": "下载绿色便携包 (.zip)",
         "cta.secondary": "前往 GitHub 仓库",
         "footer.text": "MIT 开源协议 · 献给每一位研究者与终身学习者 · ",

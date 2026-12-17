@@ -10,7 +10,7 @@ set "ANONYMIZED_TELEMETRY=False"
 set "CHROMA_TELEMETRY=False"
 
 echo ============================================================
-echo   Feynman Agent - Local-First AI Tutor for Papers ^& Tutorials
+echo   Feynman Agent - Open-Source AI Reading Partner for Papers ^& Tutorials
 echo ============================================================
 echo.
 

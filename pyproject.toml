@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "feynman-agent"
 version = "0.2.0"
-description = "Lightweight educational Agentic RAG & Feynman Technique tutor with standalone Streamlit UI and MCP Harness plugin."
+description = "An open-source AI reading partner for papers and tutorials: evidence-backed Q&A grounded in your PDF and active Feynman recall."
 readme = "README.md"
 license = { text = "MIT" }
 authors = [{ name = "kethermetatron", email = "zjhzyzc2013@126.com" }]

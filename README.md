@@ -2,7 +2,7 @@
 
 # Feynman Agent
 
-**Local-first, lightweight AI tutor for interactive paper & tutorial reading and Feynman Technique mastery.**
+**An open-source AI reading partner for papers and tutorials: evidence-backed Q&A grounded in your PDF and active Feynman recall.**
 
 **English** | [简体中文](README.zh-CN.md)
 
@@ -12,7 +12,7 @@
 
 ---
 
-Import any PDF (research paper, lecture deck, or technical tutorial) and Feynman Agent extracts a goal-tailored concept outline, guiding you through a verifiable learning loop: **page-cited Q&A → explain in your own words (Feynman recall) → targeted feedback & mastery tracking**.
+Import any PDF (research paper, lecture deck, or technical tutorial) and Feynman Agent extracts a goal-tailored concept outline, guiding you through a verifiable learning loop: **evidence-backed Q&A grounded in exact pages → explain in your own words (Feynman recall) → targeted feedback & mastery tracking**.
 
 ---
 

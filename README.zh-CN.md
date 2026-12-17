@@ -2,7 +2,7 @@
 
 # Feynman Agent
 
-**开源、轻量、本地运行的论文与教程交互式精读及费曼学习法助教。**
+**开源的论文与教程 AI 精读伙伴：有原文依据的提问答疑，与检验真正读懂的费曼复述练习。**
 
 [English](https://github.com/kethermetatron/feynman-agent) | **简体中文**
 
