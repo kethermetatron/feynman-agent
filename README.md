@@ -4,7 +4,7 @@
 
 **Local-first, lightweight AI tutor for interactive paper & tutorial reading and Feynman Technique mastery.**
 
-**English** | [简体中文](README.zh-CN.md)
+**English** · [简体中文产品页](https://kethermetatron.github.io/feynman-agent/?lang=zh) · [简体中文完整文档](README.zh-CN.md)
 
 [Product Page](https://kethermetatron.github.io/feynman-agent/) · [Quick Start](#quick-start) · [MCP Integration](#mcp-plugin-integration) · [Architecture](#architecture--development)
 
@@ -13,6 +13,27 @@
 ---
 
 Import any PDF (research paper, lecture deck, or technical tutorial) and Feynman Agent extracts a goal-tailored concept outline, guiding you through a verifiable learning loop: **page-cited Q&A → explain in your own words (Feynman recall) → targeted feedback & mastery tracking**.
+
+<details>
+<summary><strong>🇨🇳 简体中文速览（点击在当前项目页原地展开，无需跳转）</strong></summary>
+
+<br>
+
+**Feynman Agent** 是一款开源、轻量、本地运行的 **论文与教程交互式精读及费曼学习法助教**。导入任意 PDF 后，助教会按你的阅读目标提炼核心知识点大纲，陪你完成 **「带 `[Page X]` 溯源的提问答疑 → 用自己的话费曼复述 → 针对性纠偏与掌握度追踪」** 闭环。
+
+- **论文 × 教程 6 档阅读模式**：论文支持 **粗读 / 审阅 / 复现与改进**（不抠字眼、批判自主）；教程支持 **概念入门 / 精读与推导 / 实战与应用**；同一文档随时免重索引切换。
+- **多轮混合检索 + 严格溯源**：自主结合语义向量与 BM25 精确文字检索，精准定位 `Table 1`、公式与缩写，句句标注 `[Page X]`；独立模式支持可选 `[Web]` 联网补充并严格隔离来源。
+- **多轮费曼复述 + 本地加密密钥**：支持顺着追问多轮补充评分、严守知识点边界；API Key 直接在 Web UI 中通过 Windows DPAPI / 主密码加密保存，无需明文 `.env`。
+- **三种运行方式**：Windows 绿色便携包（免装 Python/Git，解压双击 `Start-Feynman.bat`）、源码运行、以及 **DeepSeek Harness (DSH) / Cursor / Claude Desktop** 的 `stdio` MCP 插件（MCP 模式下自动交由宿主联网）。
+
+**3 步快速开始（Windows 绿色便携包）**：
+1. 前往右侧 **[Releases](https://github.com/kethermetatron/feynman-agent/releases/latest)** 下载 `FeynmanAgent-vX.Y.Z-win64-full.zip`（内置独立 Python 3.12 与离线多语言向量模型）；
+2. 解压至任意目录，双击 `Start-Feynman.bat` 自动打开浏览器；
+3. 在左侧 **「⚙️ 模型与密钥设置」** 保存 API Key，拖入 PDF 即可开始精读。
+
+👉 完整中文交互主页：**[Feynman Agent 中文产品页](https://kethermetatron.github.io/feynman-agent/?lang=zh)** ｜ 完整中文文档与 DSH MCP 配置：**[README.zh-CN.md](README.zh-CN.md)**
+
+</details>
 
 ---
 
