@@ -20,15 +20,31 @@ from feynman_agent.secret_store import (
 
 logger = logging.getLogger(__name__)
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
+def detect_home_dir() -> Path:
+    """Resolve app home directory cleanly across source checkouts and portable bundles."""
+    env_home = os.environ.get("FEYNMAN_HOME")
+    if env_home and env_home.strip():
+        return Path(env_home.strip()).resolve()
+
+    here = Path(__file__).resolve()
+    # Editable / source tree: <repo>/src/feynman_agent/config.py
+    if len(here.parents) > 2 and (here.parents[2] / "pyproject.toml").exists():
+        return here.parents[2]
+    # Portable Windows bundle: <bundle>/runtime/Lib/site-packages/feynman_agent/config.py
+    if len(here.parents) > 4 and (here.parents[4] / "Start-Feynman.bat").exists():
+        return here.parents[4]
+    return Path.cwd().resolve()
+
+
+PROJECT_ROOT = detect_home_dir()
 
 
 def resolve_data_dir(raw_data_dir: Optional[str | Path] = None) -> Path:
-    """Resolve DATA_DIR anchored to PROJECT_ROOT for MCP/CWD stability."""
+    """Resolve DATA_DIR anchored to home dir for MCP/CWD & portable stability."""
     val = raw_data_dir or os.environ.get("DATA_DIR") or "./data"
     path = Path(val)
     if not path.is_absolute():
-        return (PROJECT_ROOT / path).resolve()
+        return (detect_home_dir() / path).resolve()
     return path.resolve()
 
 
@@ -147,7 +163,7 @@ class Settings(BaseSettings):
     @classmethod
     def _anchor_data_dir(cls, value: Path) -> Path:
         if not value.is_absolute():
-            return (PROJECT_ROOT / value).resolve()
+            return (detect_home_dir() / value).resolve()
         return value.resolve()
 
     @field_validator("embedding_local_path", mode="after")
@@ -156,12 +172,12 @@ class Settings(BaseSettings):
         if value is None:
             return None
         if not value.is_absolute():
-            return (PROJECT_ROOT / value).resolve()
+            return (detect_home_dir() / value).resolve()
         return value.resolve()
 
     @property
     def models_dir(self) -> Path:
-        return PROJECT_ROOT / "models"
+        return detect_home_dir() / "models"
 
     @property
     def chroma_dir(self) -> Path:

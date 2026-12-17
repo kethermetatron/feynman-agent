@@ -4,7 +4,7 @@ import logging
 import sys
 
 __all__ = ["__version__", "configure_logging"]
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 
 def configure_logging(level: int = logging.INFO) -> None:

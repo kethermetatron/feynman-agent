@@ -70,35 +70,36 @@ Papers and tutorials serve very different learning goals: tutorials reward stric
 
 ## Quick Start
 
-### 1. Install Dependencies
+### Option A: Windows Portable ZIP (Recommended — Zero Python / Git Required)
+
+1. Download the latest package from [GitHub Releases](https://github.com/kethermetatron/feynman-agent/releases/latest):
+   - **`FeynmanAgent-vX.Y.Z-win64-full.zip`** *(Recommended)*: Bundles standalone Python 3.12 + pre-packaged offline multilingual ONNX model — works completely offline for PDF indexing.
+   - **`FeynmanAgent-vX.Y.Z-win64-lite.zip`**: Smaller download (downloads the embedding model on first run, or use an OpenAI-compatible embedding API).
+2. Unzip anywhere and **double-click `Start-Feynman.bat`** — your browser opens automatically.
+3. Expand **Model & Key Settings** in the sidebar, save your API Key (encrypted locally via Windows DPAPI), and drop a PDF to begin!
+   - *(Need MCP? Point DSH / Cursor / Claude Desktop straight to `<unzipped-folder>\feynman-mcp.bat`.)*
+
+### Option B: Run from Source (Windows / macOS / Linux)
 
 Requires Python 3.11+ (use a local `.venv` or Conda environment):
 
 ```powershell
-# Option A: Project virtual environment (recommended)
+git clone https://github.com/kethermetatron/feynman-agent.git
+cd feynman-agent
+
+# 1-click bootstrap & launch:
+# Windows: double-click Start-Feynman.bat
+# macOS / Linux: ./start.sh
+
+# Or manual virtual environment:
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -e ".[dev]"
-
-# Option B: Conda environment
-conda create -n feynman-agent python=3.12 -y
-conda activate feynman-agent
-pip install -e ".[dev]"
+.\.venv\Scripts\feynman-ui.exe
 ```
 
-> **Offline Multilingual Embedding Model (Optional)**: Uses `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` locally via ONNX (decoupled from chat APIs like DeepSeek). If HuggingFace is unreachable on first run, download `model_optimized.onnx`, `tokenizer.json`, `tokenizer_config.json`, `config.json`, and `special_tokens_map.json` from `Qdrant/paraphrase-multilingual-MiniLM-L12-v2-onnx-Q` into `./models/paraphrase-multilingual-MiniLM-L12-v2-onnx-Q/` for automatic offline discovery.
+> **Offline Multilingual Embedding Model (Source Installs)**: Uses `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` locally via ONNX. If HuggingFace is unreachable on first run, download `model_optimized.onnx`, `tokenizer.json`, `tokenizer_config.json`, `config.json`, and `special_tokens_map.json` from `Qdrant/paraphrase-multilingual-MiniLM-L12-v2-onnx-Q` into `./models/paraphrase-multilingual-MiniLM-L12-v2-onnx-Q/` for automatic offline discovery.
 
-### 2. Launch the Web UI
-
-```powershell
-.\.venv\Scripts\streamlit.exe run src/feynman_agent/adapters/app_streamlit.py
-```
-
-Open `http://localhost:8501`:
-1. Expand **Model & Key Settings** in the sidebar, enter your Base URL, Model, and API Key, click **Save**, and verify via **Test Connection**.
-2. Expand **Import PDF**, pick Paper or Tutorial + your reading mode, and drop a PDF.
-3. Switch freely between **Q&A** (`/?mode=qa`) and **Feynman Recall** (`/?mode=feynman`).
-
-### 3. CLI Usage (Optional)
+### CLI Usage (Optional)
 
 ```powershell
 # Save encrypted LLM configuration

@@ -837,8 +837,8 @@
         Read deeply with verifiable [Page X] citations, switch across 6 paper &amp; tutorial reading modes, and prove true understanding through multi-turn Feynman recall — powered by your own encrypted API keys or local models.
       </p>
       <div class="hero-actions">
-        <a href="#quickstart" class="btn btn-primary" data-i18n="hero.ctaStart">Get Started</a>
-        <a href="https://github.com/kethermetatron/feynman-agent" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" data-i18n="hero.ctaGithub">View on GitHub</a>
+        <a href="https://github.com/kethermetatron/feynman-agent/releases/latest" target="_blank" rel="noopener noreferrer" class="btn btn-primary" data-i18n="hero.ctaDownload">Download Portable .zip</a>
+        <a href="#quickstart" class="btn btn-secondary" data-i18n="hero.ctaStart">Get Started</a>
       </div>
     </section>
 
@@ -1062,13 +1062,13 @@
       <div class="steps-grid">
         <div class="step-col">
           <span class="step-index">01</span>
-          <h3 class="step-title" data-i18n="qs.s1Title">Clone &amp; Install</h3>
-          <p class="step-desc" data-i18n="qs.s1Desc">Create a Python 3.11+ virtual environment (or Conda env) and install dependencies cleanly in one command.</p>
+          <h3 class="step-title" data-i18n="qs.s1Title">Download &amp; Unzip</h3>
+          <p class="step-desc" data-i18n="qs.s1Desc">Grab the Windows Portable .zip (Full edition bundles Python + offline multilingual model) — zero Python or Git required.</p>
         </div>
         <div class="step-col">
           <span class="step-index">02</span>
-          <h3 class="step-title" data-i18n="qs.s2Title">Launch &amp; Encrypt Key</h3>
-          <p class="step-desc" data-i18n="qs.s2Desc">Open the Streamlit UI, enter your API endpoint and key once in the sidebar — encrypted locally, never stored in .env.</p>
+          <h3 class="step-title" data-i18n="qs.s2Title">Double-Click &amp; Encrypt Key</h3>
+          <p class="step-desc" data-i18n="qs.s2Desc">Double-click Start-Feynman.bat, enter your API key once in the sidebar — encrypted locally via Windows DPAPI, no .env.</p>
         </div>
         <div class="step-col">
           <span class="step-index">03</span>
@@ -1079,11 +1079,10 @@
       <div class="quickstart-code">
         <div class="code-wrap">
           <button type="button" class="copy-btn" data-copy="code-qs" data-i18n="common.copy">Copy</button>
-          <pre id="code-qs">git clone https://github.com/kethermetatron/feynman-agent.git
+          <pre id="code-qs"># Or run from source (Windows / macOS / Linux):
+git clone https://github.com/kethermetatron/feynman-agent.git
 cd feynman-agent
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -e ".[dev]"
-.\.venv\Scripts\streamlit.exe run src/feynman_agent/adapters/app_streamlit.py</pre>
+# Windows: double-click Start-Feynman.bat   |   macOS/Linux: ./start.sh</pre>
         </div>
       </div>
     </section>
@@ -1124,8 +1123,8 @@ python -m venv .venv
       <h2 data-i18n="cta.title">Turn passive PDF reading into verifiable mastery</h2>
       <p data-i18n="cta.desc">100% open-source (MIT), local-first, and ready to run standalone or inside your favorite AI harness.</p>
       <div class="hero-actions">
-        <a href="https://github.com/kethermetatron/feynman-agent" target="_blank" rel="noopener noreferrer" class="btn btn-primary" data-i18n="cta.primary">Explore on GitHub</a>
-        <a href="https://github.com/kethermetatron/feynman-agent/blob/main/README.md" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" data-i18n="cta.secondary">Read Documentation</a>
+        <a href="https://github.com/kethermetatron/feynman-agent/releases/latest" target="_blank" rel="noopener noreferrer" class="btn btn-primary" data-i18n="cta.primary">Download Portable .zip</a>
+        <a href="https://github.com/kethermetatron/feynman-agent" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" data-i18n="cta.secondary">Explore on GitHub</a>
       </div>
     </section>
   </main>
@@ -1150,6 +1149,7 @@ python -m venv .venv
         "hero.pill": "Standalone UI & MCP Plugin",
         "hero.subtitle": "Local-first AI tutor for papers & tutorials.",
         "hero.tagline": "Read deeply with verifiable [Page X] citations, switch across 6 paper & tutorial reading modes, and prove true understanding through multi-turn Feynman recall — powered by your own encrypted API keys or local models.",
+        "hero.ctaDownload": "Download Portable .zip",
         "hero.ctaStart": "Get Started",
         "hero.ctaGithub": "View on GitHub",
         "hero.caption": "Autonomous multi-round hybrid retrieval (semantic vector + exact keyword) anchors every claim to exact [Page X] excerpts from your PDF.",
@@ -1203,12 +1203,12 @@ python -m venv .venv
         "cap.c6Title": "OS-Encrypted Local Secrets",
         "cap.c6Desc": "Configure API keys directly in the UI with Windows DPAPI + Fernet or optional passphrase — no plaintext .env files needed.",
         "qs.eyebrow": "Quick Start",
-        "qs.title": "From clone to cited mastery in two minutes",
-        "qs.desc": "Zero Docker clusters. Zero external databases. Local multilingual embeddings out of the box.",
-        "qs.s1Title": "Clone & Install",
-        "qs.s1Desc": "Create a Python 3.11+ virtual environment (or Conda env) and install dependencies cleanly in one command.",
-        "qs.s2Title": "Launch & Encrypt Key",
-        "qs.s2Desc": "Open the Streamlit UI, enter your API endpoint and key once in the sidebar — encrypted locally, never stored in .env.",
+        "qs.title": "From download to cited mastery in two minutes",
+        "qs.desc": "Windows Portable ZIP needs zero Python or Git. Or run from source on any OS.",
+        "qs.s1Title": "Download & Unzip",
+        "qs.s1Desc": "Grab the Windows Portable .zip (Full edition bundles Python + offline multilingual model) — zero Python or Git required.",
+        "qs.s2Title": "Double-Click & Encrypt Key",
+        "qs.s2Desc": "Double-click Start-Feynman.bat, enter your API key once in the sidebar — encrypted locally via Windows DPAPI, no .env.",
         "qs.s3Title": "Read, Ask & Recall",
         "qs.s3Desc": "Drop any PDF, pick your paper or tutorial mode, ask page-cited questions, and test understanding via Feynman recall.",
         "trust.eyebrow": "Architecture & Trust",
@@ -1228,8 +1228,8 @@ python -m venv .venv
         "trust.b4Desc": "Ingest PDFs, switch study modes, run hybrid searches, grade multi-turn Feynman recall, and sync progress across UI & Harness.",
         "cta.title": "Turn passive PDF reading into verifiable mastery",
         "cta.desc": "100% open-source (MIT), local-first, and ready to run standalone or inside your favorite AI harness.",
-        "cta.primary": "Explore on GitHub",
-        "cta.secondary": "Read Documentation",
+        "cta.primary": "Download Portable .zip",
+        "cta.secondary": "Explore on GitHub",
         "footer.text": "MIT Licensed · Built for researchers & lifelong learners · ",
         "common.copy": "Copy",
         "common.copied": "Copied!"
@@ -1243,6 +1243,7 @@ python -m venv .venv
         "hero.pill": "独立 Web UI & MCP 插件双模式",
         "hero.subtitle": "本地优先的论文与教程精读及费曼学习法助教。",
         "hero.tagline": "句句带 [Page X] 原文溯源的提问答疑、论文与教程 6 档差异化阅读模式、支持多轮追问的费曼复述检验——接入你自己的加密 API 密钥或本地模型即可运行。",
+        "hero.ctaDownload": "下载绿色便携包 (.zip)",
         "hero.ctaStart": "快速开始",
         "hero.ctaGithub": "访问 GitHub",
         "hero.caption": "自主多轮混合检索（语义向量 + 精确关键词），让每一条回答都精准锚定 PDF 原文 [Page X] 片段。",
@@ -1296,12 +1297,12 @@ python -m venv .venv
         "cap.c6Title": "本地加密密钥管理",
         "cap.c6Desc": "直接在 Web UI 加密保存 API Key（Windows DPAPI + Fernet 或自定义主密码），彻底告别明文 .env。",
         "qs.eyebrow": "快速开始",
-        "qs.title": "三步上手，两分钟进入精读状态",
-        "qs.desc": "无需 Docker，无需外部向量库，内置多语言本地 Embedding 模型开箱即用。",
-        "qs.s1Title": "克隆并安装依赖",
-        "qs.s1Desc": "使用本地 Python 3.11+ 创建虚拟环境（或 Conda 环境），一条命令安装全部依赖。",
-        "qs.s2Title": "启动界面并加密保存密钥",
-        "qs.s2Desc": "打开 Streamlit 界面，在左侧「模型与密钥设置」填入接口与 Key，自动加密保存在本机。",
+        "qs.title": "解压即用，两分钟进入精读状态",
+        "qs.desc": "Windows 绿色便携包免装 Python 与 Git；也支持任意系统源码运行。",
+        "qs.s1Title": "下载并解压便携包",
+        "qs.s1Desc": "在 Releases 下载 Windows 绿色包（Full 版内置 Python 与离线多语言向量模型），无需安装任何环境。",
+        "qs.s2Title": "双击启动并加密保存密钥",
+        "qs.s2Desc": "双击 Start-Feynman.bat 自动弹出浏览器，在左侧填入接口与 Key，系统级加密保存在本地。",
         "qs.s3Title": "导入 PDF，提问与复述",
         "qs.s3Desc": "拖入论文或教程，选择阅读模式，体验带 [Page X] 溯源的答疑与多轮费曼复述检验。",
         "trust.eyebrow": "架构与可信保障",
@@ -1321,8 +1322,8 @@ python -m venv .venv
         "trust.b4Desc": "支持导入、切模式、混合检索、多轮费曼评分与重置，UI 与宿主共享同一份本地学习进度。",
         "cta.title": "把被动刷 PDF 变成可核验的深度掌握",
         "cta.desc": "100% 开源（MIT）、本地优先，既可独立使用，也可无缝融入你的 AI Harness 工作流。",
-        "cta.primary": "前往 GitHub 仓库",
-        "cta.secondary": "阅读完整文档",
+        "cta.primary": "下载绿色便携包 (.zip)",
+        "cta.secondary": "前往 GitHub 仓库",
         "footer.text": "MIT 开源协议 · 献给每一位研究者与终身学习者 · ",
         "common.copy": "复制",
         "common.copied": "已复制！"

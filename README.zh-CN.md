@@ -70,37 +70,36 @@
 
 ## 快速开始（3 步上手）
 
-### 第 1 步：安装依赖
+### 方式 A：Windows 绿色便携包（推荐，免装 Python 与 Git）
+
+1. 前往 [GitHub Releases](https://github.com/kethermetatron/feynman-agent/releases/latest) 下载最新版本：
+   - **`FeynmanAgent-vX.Y.Z-win64-full.zip`** *（推荐）*：内置独立 Python 3.12 运行时 + 离线多语言 ONNX 向量模型，解压即用，无需连 HuggingFace。
+   - **`FeynmanAgent-vX.Y.Z-win64-lite.zip`**：体积更小（不含 220 MB 向量模型，首次运行自动下载或配置在线 Embedding API）。
+2. 解压至任意目录，**双击 `Start-Feynman.bat`** 即可自动弹出浏览器界面。
+3. 展开左侧 **「⚙️ 模型与密钥设置」** 保存 API Key（本地 DPAPI 加密），拖入 PDF 即可开始精读！
+   - *（如需挂载 MCP：在 DSH / Cursor / Claude Desktop 中直接指向 `<解压目录>\feynman-mcp.bat` 即可。）*
+
+### 方式 B：源码运行（Windows / macOS / Linux）
 
 推荐使用本地 Python 3.11+（可直接复用本机 Conda 或在项目目录下创建 `.venv`）：
 
 ```powershell
-# 方式 A：项目内虚拟环境（推荐）
+git clone https://github.com/kethermetatron/feynman-agent.git
+cd feynman-agent
+
+# 一键自动初始化并启动：
+# Windows：直接双击 Start-Feynman.bat
+# macOS / Linux：运行 ./start.sh
+
+# 或手动创建虚拟环境：
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -e ".[dev]"
-
-# 方式 B：新建 Conda 环境
-conda create -n feynman-agent python=3.12 -y
-conda activate feynman-agent
-pip install -e ".[dev]"
+.\.venv\Scripts\feynman-ui.exe
 ```
 
-> **离线多语言 Embedding 模型（可选）**：默认使用本地轻量多语言模型 `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`（无需额外购买 Embedding API）。如果首次运行因网络原因无法在线下载，可手动从 HuggingFace 仓库 `Qdrant/paraphrase-multilingual-MiniLM-L12-v2-onnx-Q` 下载 `model_optimized.onnx`、`tokenizer.json`、`tokenizer_config.json`、`config.json`、`special_tokens_map.json` 放入 `./models/paraphrase-multilingual-MiniLM-L12-v2-onnx-Q/`，程序会自动离线识别。
+> **离线多语言 Embedding 模型（源码安装可选）**：默认使用本地轻量多语言模型 `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`。如首次运行无法直连 HuggingFace，可手动下载 `Qdrant/paraphrase-multilingual-MiniLM-L12-v2-onnx-Q` 的 5 个文件放入 `./models/paraphrase-multilingual-MiniLM-L12-v2-onnx-Q/` 自动离线识别。
 
-### 第 2 步：启动 Web 界面
-
-```powershell
-.\.venv\Scripts\streamlit.exe run src/feynman_agent/adapters/app_streamlit.py
-```
-
-浏览器打开 `http://localhost:8501`：
-1. 展开左侧 **「⚙️ 模型与密钥设置」**，填入接口地址、模型名称与 API Key，点击 **「💾 保存设置」** 并用 **「🔌 测试连接」** 确认畅通；
-2. 展开左侧 **「📤 导入 PDF 文档」**，选择论文或教程及阅读模式，拖入 PDF 文件；
-3. 在右侧 **「📖 提问答疑」** 与 **「🧠 费曼复述」** 之间自由切换开始精读。
-
-*(也支持通过 URL 参数直达模式：`http://localhost:8501/?mode=qa` 或 `http://localhost:8501/?mode=feynman`。)*
-
-### 第 3 步（可选）：用命令行配置密钥与精读
+### 命令行工具（可选）
 
 ```powershell
 # 加密配置模型 API Key

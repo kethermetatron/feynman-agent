@@ -744,6 +744,26 @@ def test_encrypted_config_store_dpapi_and_passphrase_roundtrip(tmp_path: Path) -
     assert reloaded.llm_api_key == secret_val
 
 
+def test_portable_feynman_home_and_launcher_port(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from feynman_agent.config import detect_home_dir, reload_settings
+    from feynman_agent.launcher import find_available_port
+
+    portable_root = tmp_path / "PortableBundle"
+    portable_root.mkdir()
+    monkeypatch.setenv("FEYNMAN_HOME", str(portable_root))
+
+    assert detect_home_dir() == portable_root.resolve()
+    settings = reload_settings()
+    assert settings.data_dir == (portable_root / "data").resolve()
+    assert settings.models_dir == (portable_root / "models").resolve()
+
+    port = find_available_port(18501, max_tries=10)
+    assert 18501 <= port < 18511
+
+
 @pytest.mark.live
 def test_live_llm_structured_output() -> None:
     from feynman_agent.config import reload_settings

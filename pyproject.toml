@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "feynman-agent"
-version = "0.1.0"
+version = "0.2.0"
 description = "Lightweight educational Agentic RAG & Feynman Technique tutor with standalone Streamlit UI and MCP Harness plugin."
 readme = "README.md"
 license = { text = "MIT" }
@@ -29,6 +29,7 @@ dev = [
 ]
 
 [project.scripts]
+feynman-ui = "feynman_agent.launcher:main"
 feynman-cli = "feynman_agent.adapters.cli:app"
 feynman-mcp = "feynman_agent.adapters.mcp_server:main"
 
